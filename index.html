@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💕 Love Quiz - Test Your Knowledge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: background 0.8s ease;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            max-width: 700px;
+            width: 100%;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px 30px;
+        }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            text-align: center;
+        }
+
+        .welcome-screen h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .welcome-screen p {
+            color: #555;
+            margin-bottom: 15px;
+            line-height: 1.6;
+            font-size: 1.05em;
+        }
+
+        .emoji-decoration {
+            font-size: 3em;
+            margin: 20px 0;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Decorative Elements */
+        .decorations {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .decoration {
+            position: absolute;
+            font-size: 3em;
+            animation: float 3s ease-in-out infinite;
+            opacity: 0.7;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+        }
+
+        .decoration.left-top {
+            top: 10%;
+            left: 5%;
+            animation: floatLeft 4s ease-in-out infinite;
+        }
+
+        .decoration.right-top {
+            top: 10%;
+            right: 5%;
+            animation: floatRight 4s ease-in-out infinite;
+        }
+
+        .decoration.left-bottom {
+            bottom: 10%;
+            left: 5%;
+            animation: floatUp 3.5s ease-in-out infinite;
+        }
+
+        .decoration.right-bottom {
+            bottom: 10%;
+            right: 5%;
+            animation: floatDown 3.5s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-20px) rotate(5deg);
+            }
+        }
+
+        @keyframes floatLeft {
+            0%, 100% {
+                transform: translateX(0) translateY(0);
+            }
+            50% {
+                transform: translateX(-15px) translateY(-15px);
+            }
+        }
+
+        @keyframes floatRight {
+            0%, 100% {
+                transform: translateX(0) translateY(0);
+            }
+            50% {
+                transform: translateX(15px) translateY(-15px);
+            }
+        }
+
+        @keyframes floatUp {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        @keyframes floatDown {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(20px);
+            }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+        }
+
+        .quiz-screen {
+            display: none;
+        }
+
+        .progress-bar {
+            background: #eee;
+            height: 8px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-number {
+            color: #667eea;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .question-text {
+            color: #333;
+            font-size: 1.6em;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.05em;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .option.correct {
+            background: #10b981;
+            color: white;
+            border-color: #10b981;
+        }
+
+        .option.incorrect {
+            background: #ef4444;
+            color: white;
+            border-color: #ef4444;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-size: 1.05em;
+            display: none;
+            text-align: center;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .feedback.correct {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid #10b981;
+        }
+
+        .feedback.incorrect {
+            background: #fee2e2;
+            color: #7f1d1d;
+            border-left: 4px solid #ef4444;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .next-btn {
+            width: 100%;
+            margin-top: 30px;
+            display: none;
+        }
+
+        .next-btn.show {
+            display: block;
+        }
+
+        /* Results Screen */
+        .results-screen {
+            display: none;
+            text-align: center;
+        }
+
+        .celebration {
+            font-size: 4em;
+            margin: 20px 0;
+            animation: bounce 0.6s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .score-display {
+            margin: 30px 0;
+        }
+
+        .score-circle {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            margin: 20px auto;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .score-number {
+            font-size: 3em;
+            font-weight: bold;
+        }
+
+        .score-label {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .results-message {
+            color: #667eea;
+            font-size: 1.5em;
+            margin: 20px 0;
+            font-weight: 600;
+        }
+
+        .results-description {
+            color: #666;
+            font-size: 1.05em;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .stats {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            color: #555;
+            font-size: 1.05em;
+        }
+
+        .stat-item strong {
+            color: #667eea;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            margin-top: 20px;
+        }
+
+        .restart-btn:hover {
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .question-text {
+                font-size: 1.3em;
+            }
+
+            .score-circle {
+                width: 150px;
+                height: 150px;
+            }
+
+            .score-number {
+                font-size: 2.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="decorations" id="decorations"></div>
+    <div class="container">
+        <div class="header">
+            <h1>💕 Love Quiz</h1>
+            <p>Test Your Romance Knowledge</p>
+        </div>
+
+        <div class="content">
+            <!-- Welcome Screen -->
+            <div class="welcome-screen" id="welcomeScreen">
+                <h2>Scoops of Love – A Rajveer Dairy Romance</h2>
+                <div class="emoji-decoration">💑</div>
+                <p>Get ready for an amazing journey through questions about love, relationships, and romance!</p>
+                <p>You'll have 10 romantic questions to answer. Each answer will tell you if you're right or wrong.</p>
+                <p>At the end, see your beautiful scoreboard and how well you know love! 💘</p>
+                <button class="btn" onclick="startQuiz()">Start the Journey ✨</button>
+            </div>
+
+            <!-- Quiz Screen -->
+            <div class="quiz-screen" id="quizScreen">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="question-number" id="questionNumber"></div>
+                <div class="question-text" id="questionText"></div>
+                <div class="options-container" id="optionsContainer"></div>
+                <div class="feedback" id="feedback"></div>
+                <button class="btn next-btn" id="nextBtn" onclick="nextQuestion()">Next Question →</button>
+            </div>
+
+            <!-- Results Screen -->
+            <div class="results-screen" id="resultsScreen">
+                <div class="celebration">💕</div>
+                <h2 style="color: #667eea; font-size: 1.8em; margin-bottom: 20px;">Quiz Complete!</h2>
+                
+                <div class="score-display">
+                    <div class="score-circle">
+                        <div class="score-number" id="finalScore">0</div>
+                        <div class="score-label">out of 10</div>
+                    </div>
+                </div>
+
+                <div class="results-message" id="resultMessage"></div>
+                <div class="results-description" id="resultDescription"></div>
+
+                <div class="stats">
+                    <div class="stat-item">
+                        <span>Total Questions:</span>
+                        <strong id="totalQuestions">10</strong>
+                    </div>
+                    <div class="stat-item">
+                        <span>Correct Answers:</span>
+                        <strong id="correctCount">0</strong>
+                    </div>
+                    <div class="stat-item">
+                        <span>Wrong Answers:</span>
+                        <strong id="wrongCount">0</strong>
+                    </div>
+                    <div class="stat-item">
+                        <span>Accuracy:</span>
+                        <strong id="accuracy">0%</strong>
+                    </div>
+                </div>
+
+                <button class="btn restart-btn" onclick="restartQuiz()">Try Again 💕</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Quiz Data
+        const quizData = [
+            {
+                question: "What Should be the romatic gift for your partner?",
+                options: [
+                    "Travel with partener a romantic getaway",
+                    "A fancy watch",
+                    "Video game console",
+                    "New Gadegts"
+                ],
+                correct: 0
+            },
+            {
+                question: "Which anniversary is traditionally considered the most romantic?",
+                options: [
+                    "First anniversary",
+                    "Fifth anniversary",
+                    "Tenth anniversary",
+                    "Twenty-fifth anniversary"
+                ],
+                correct: 0
+            },
+            {
+                question: "What is Rajveer Love Language.?",
+                options: [
+                    "Roasting",
+                    "There's no specific Language",
+                    "Full Touchy",
+                    "Secretely Romantic"
+                ],
+                correct: 2
+            },
+            {
+                question: "Which flower is universally known as the symbol of love?",
+                options: [
+                    "Tulip",
+                    "Red Rose",
+                    "Sunflower",
+                    "Lavender"
+                ],
+                correct: 1
+            },
+            {
+                question: "What does rajveer like most.?",
+                options: [
+                    "Eating",
+                    "Traveling",
+                    "Romance",
+                    "Drink"
+                ],
+                correct: 1
+            },
+            {
+                question: "Which holiday is celebrated as Valentine's Day?",
+                options: [
+                    "February 14",
+                    "March 14",
+                    "April 14",
+                    "May 14"
+                ],
+                correct: 0
+            },
+            {
+                question: "What is the most important ingredient for a lasting relationship?",
+                options: [
+                    "Looks",
+                    "Trust, communication & Roast",
+                    "Money",
+                    "Living in the same city"
+                ],
+                correct: 1
+            },
+            {
+                question: "Which Food Does Rajveer like most.?",
+                options: [
+                    "Spicy Food",
+                    "Sweet Dish",
+                    "Chakhna",
+                    "Home Food"
+                ],
+                correct: 3
+            },
+            {
+                question: "What does a red heart emoji represent?",
+                options: [
+                    "Infection and jealousy",
+                    "Joy and happiness",
+                    "True love and deep affection",
+                    "Neutral emotions"
+                ],
+                correct: 2
+            },
+            {
+                question: "Which gesture is considered the most romantic?",
+                options: [
+                    "Watching a movie together",
+                    "Looking into each other's eyes",
+                    "Sharing a meal",
+                    "Holding Hand & walk together"
+                ],
+                correct: 3
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let selectedAnswer = null;
+        let answered = false;
+
+        function startQuiz() {
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('quizScreen').style.display = 'block';
+            currentQuestion = 0;
+            loadQuestion();
+        }
+
+        function updateBackgroundColor() {
+            const backgrounds = [
+                'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',      // Q1: Purple
+                'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',      // Q2: Pink-Red
+                'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',      // Q3: Pink-Yellow
+                'linear-gradient(135deg, #ff9a56 0%, #ff6a88 100%)',      // Q4: Orange-Red
+                'linear-gradient(135deg, #ff6b9d 0%, #c44569 100%)',      // Q5: Rose
+                'linear-gradient(135deg, #8ec5fc 0%, #e0c3fc 100%)',      // Q6: Blue-Purple
+                'linear-gradient(135deg, #f8b195 0%, #f67676 100%)',      // Q7: Sunset
+                'linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%)',      // Q8: Coral
+                'linear-gradient(135deg, #ffa502 0%, #ffbe0b 100%)',      // Q9: Warm Gold
+                'linear-gradient(135deg, #ff006e 0%, #fb5607 100%)',      // Q10: Hot Pink-Orange
+            ];
+            
+            document.body.style.background = backgrounds[currentQuestion];
+        }
+
+        function updateDecorations() {
+            const decorations = document.getElementById('decorations');
+            decorations.innerHTML = '';
+
+            const decorationSets = [
+                // Q1: Teddy Bears
+                [
+                    { emoji: '🧸', class: 'left-top' },
+                    { emoji: '🧸', class: 'right-top' },
+                    { emoji: '💕', class: 'left-bottom' }
+                ],
+                // Q2: Pandas and Hearts
+                [
+                    { emoji: '🐼', class: 'left-top' },
+                    { emoji: '🐼', class: 'right-top' },
+                    { emoji: '💕', class: 'right-bottom' }
+                ],
+                // Q3: Doves and Birds
+                [
+                    { emoji: '🕊️', class: 'left-top' },
+                    { emoji: '🕊️', class: 'right-top' },
+                    { emoji: '🐦', class: 'left-bottom' }
+                ],
+                // Q4: Teddy Bear and Roses
+                [
+                    { emoji: '🧸', class: 'left-top' },
+                    { emoji: '🌹', class: 'right-top' },
+                    { emoji: '💗', class: 'right-bottom' }
+                ],
+                // Q5: Pandas and Hearts
+                [
+                    { emoji: '🐼', class: 'left-top' },
+                    { emoji: '🐼', class: 'right-top' },
+                    { emoji: '🌹', class: 'left-bottom' }
+                ],
+                // Q6: Birds and Stars
+                [
+                    { emoji: '🕊️', class: 'left-top' },
+                    { emoji: '🐦', class: 'right-top' },
+                    { emoji: '✨', class: 'left-bottom' }
+                ],
+                // Q7: Flowers and Teddy
+                [
+                    { emoji: '🌹', class: 'left-top' },
+                    { emoji: '🧸', class: 'right-top' },
+                    { emoji: '🌺', class: 'right-bottom' }
+                ],
+                // Q8: Panda and Birds Love
+                [
+                    { emoji: '🐼', class: 'left-top' },
+                    { emoji: '🕊️', class: 'right-top' },
+                    { emoji: '💕', class: 'left-bottom' }
+                ],
+                // Q9: Hearts and Stars
+                [
+                    { emoji: '💕', class: 'left-top' },
+                    { emoji: '⭐', class: 'right-top' },
+                    { emoji: '✨', class: 'right-bottom' }
+                ],
+                // Q10: All Together - Teddy, Panda, Doves
+                [
+                    { emoji: '🧸', class: 'left-top' },
+                    { emoji: '🐼', class: 'right-top' },
+                    { emoji: '🕊️', class: 'left-bottom' },
+                    { emoji: '💕', class: 'right-bottom' }
+                ]
+            ];
+
+            const currentDecorations = decorationSets[currentQuestion];
+            currentDecorations.forEach(dec => {
+                const decorDiv = document.createElement('div');
+                decorDiv.className = `decoration ${dec.class}`;
+                decorDiv.textContent = dec.emoji;
+                decorations.appendChild(decorDiv);
+            });
+        }
+
+        function loadQuestion() {
+            const question = quizData[currentQuestion];
+            const totalQuestions = quizData.length;
+
+            // Update background dynamically
+            updateBackgroundColor();
+            
+            // Update decorations
+            updateDecorations();
+
+            // Update progress
+            const progress = ((currentQuestion + 1) / totalQuestions) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+
+            // Update question number
+            document.getElementById('questionNumber').textContent = `Question ${currentQuestion + 1} of ${totalQuestions}`;
+
+            // Update question text
+            document.getElementById('questionText').textContent = question.question;
+
+            // Reset state
+            selectedAnswer = null;
+            answered = false;
+            document.getElementById('nextBtn').classList.remove('show');
+            document.getElementById('feedback').classList.remove('show');
+
+            // Load options
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+
+            question.options.forEach((option, index) => {
+                const optionBtn = document.createElement('div');
+                optionBtn.className = 'option';
+                optionBtn.textContent = option;
+                optionBtn.onclick = () => selectOption(index);
+                optionsContainer.appendChild(optionBtn);
+            });
+        }
+
+        function selectOption(index) {
+            if (answered) return;
+
+            selectedAnswer = index;
+            answered = true;
+
+            const question = quizData[currentQuestion];
+            const isCorrect = index === question.correct;
+
+            // Update styles
+            const options = document.querySelectorAll('.option');
+            options.forEach((opt, i) => {
+                opt.classList.remove('selected');
+                opt.classList.remove('correct');
+                opt.classList.remove('incorrect');
+
+                if (i === question.correct) {
+                    opt.classList.add('correct');
+                } else if (i === index && i !== question.correct) {
+                    opt.classList.add('incorrect');
+                }
+            });
+
+            // Show feedback
+            const feedback = document.getElementById('feedback');
+            if (isCorrect) {
+                feedback.textContent = '✨ Correct! Great knowledge about love!';
+                feedback.className = 'feedback show correct';
+                score++;
+            } else {
+                feedback.textContent = '💭 Not quite! The correct answer was: ' + question.options[question.correct];
+                feedback.className = 'feedback show incorrect';
+            }
+
+            // Show next button
+            document.getElementById('nextBtn').classList.add('show');
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quizScreen').style.display = 'none';
+            document.getElementById('resultsScreen').style.display = 'block';
+
+            // Update background to a special romantic gradient for results
+            document.body.style.background = 'linear-gradient(135deg, #ff006e 0%, #8338ec 50%, #3a86ff 100%)';
+
+            // Add special result decorations
+            const decorations = document.getElementById('decorations');
+            decorations.innerHTML = '';
+            const resultEmojis = [
+                { emoji: '💕', class: 'left-top' },
+                { emoji: '🎉', class: 'right-top' },
+                { emoji: '⭐', class: 'left-bottom' },
+                { emoji: '✨', class: 'right-bottom' }
+            ];
+            
+            resultEmojis.forEach(dec => {
+                const decorDiv = document.createElement('div');
+                decorDiv.className = `decoration ${dec.class}`;
+                decorDiv.textContent = dec.emoji;
+                decorDiv.style.fontSize = '4em';
+                decorations.appendChild(decorDiv);
+            });
+
+            const totalQuestions = quizData.length;
+            const wrongAnswers = totalQuestions - score;
+            const accuracy = Math.round((score / totalQuestions) * 100);
+
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('correctCount').textContent = score;
+            document.getElementById('wrongCount').textContent = wrongAnswers;
+            document.getElementById('accuracy').textContent = accuracy + '%';
+
+            // Custom message based on score
+            let message = '';
+            let description = '';
+
+            if (score === totalQuestions) {
+                message = '🏆 Perfect Score! You\'re a Love Expert!';
+                description = 'Wow! You got all questions right! You truly understand the language of love and romance. You deserve all the hearts! 💕💕💕';
+            } else if (score >= 8) {
+                message = '💕 Excellent! You\'re a True Romantic!';
+                description = 'Amazing performance! You have a wonderful understanding of love and relationships. Keep spreading the love!';
+            } else if (score >= 6) {
+                message = '😊 Good Job! You Know Love Well!';
+                description = 'You did great! You have a solid understanding of romance and love. Keep learning!';
+            } else if (score >= 4) {
+                message = '💭 Nice Try! Keep Learning!';
+                description = 'You\'re doing okay! Love is about continuous learning. Try again and improve!';
+            } else {
+                message = '🌟 Beginning of a Journey!';
+                description = 'No worries! Love is learned with time. Give it another try and you\'ll do better!';
+            }
+
+            document.getElementById('resultMessage').textContent = message;
+            document.getElementById('resultDescription').textContent = description;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            selectedAnswer = null;
+            answered = false;
+
+            // Reset background to welcome screen
+            document.body.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+            
+            // Clear decorations
+            document.getElementById('decorations').innerHTML = '';
+            
+            document.getElementById('resultsScreen').style.display = 'none';
+            document.getElementById('welcomeScreen').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
